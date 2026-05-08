@@ -11,13 +11,13 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ChangePassword from "./pages/ChangePassword";
 
-
 // Customer Pages
 import CustomerHome from "./pages/CustomerHome";
 import MenuTable from "./pages/MenuTable";
 import MenuGallery from "./pages/MenuGallery";
 import Cart from "./pages/Cart";
 import OrderConfirmation from "./pages/OrderConfirmation";
+import Checkout from "./pages/Checkout"; // ✅ NEW
 
 // Chef Pages
 import ChefHome from "./pages/ChefHome";
@@ -31,24 +31,38 @@ function App() {
 
   return (
     <BrowserRouter>
-    <Navbar />
+      <Navbar />
       <Routes>
-        {/* Public Routes */}
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Default Redirect */}
-        <Route path="/" element={<Navigate to={currentUser ? (currentUser.role === 'chef' ? "/chef_home" : "/customer_home") : "/login"} />} />
-        <Route path="/changepassword" element={<ProtectedRoute role="customer"><ChangePassword /></ProtectedRoute>} />
+        <Route path="/" element={
+          <Navigate to={
+            currentUser 
+              ? (currentUser.role === 'chef' ? "/chef_home" : "/customer_home") 
+              : "/login"
+          } />
+        } />
+
+        <Route path="/changepassword" element={
+          <ProtectedRoute role="customer"><ChangePassword /></ProtectedRoute>
+        } />
 
         {/* Customer Routes */}
         <Route path="/customer_home" element={<ProtectedRoute role="customer"><CustomerHome /></ProtectedRoute>} />
         <Route path="/customer_menu_table" element={<ProtectedRoute role="customer"><MenuTable /></ProtectedRoute>} />
         <Route path="/customer_menu_gallery" element={<ProtectedRoute role="customer"><MenuGallery /></ProtectedRoute>} />
         <Route path="/cart/:id" element={<ProtectedRoute role="customer"><Cart /></ProtectedRoute>} />
+
+        {/* ✅ NEW CHECKOUT PAGE */}
+        <Route path="/checkout" element={
+          <ProtectedRoute role="customer">
+            <Checkout />
+          </ProtectedRoute>
+        } />
+
         <Route path="/order_confirmation" element={<ProtectedRoute role="customer"><OrderConfirmation /></ProtectedRoute>} />
-        
-       
 
         {/* Chef Routes */}
         <Route path="/chef_home" element={<ProtectedRoute role="chef"><ChefHome /></ProtectedRoute>} />

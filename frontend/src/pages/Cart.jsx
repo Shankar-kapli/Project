@@ -50,30 +50,39 @@ const Cart = () => {
         } catch (err) {
             console.log(err);
         }
-    }
-
-    const handlePlaceOrder = async () => {
-        try {
-            await axios.post("http://localhost:3000/orders/place", {
-                user_id: currentUser.id
-            });
-            navigate("/order_confirmation");
-        } catch (err) {
-            console.log(err);
-            alert("Failed to place order");
-        }
     };
 
-    const totalPrice = cartItems.reduce((acc, item) => acc + (parseFloat(item.price) * item.quantity), 0);
+    // 🔥 NEW: Checkout function
+    const handleCheckout = () => {
+        navigate("/checkout", {
+            state: {
+                cartItems: cartItems,
+                total: totalPrice
+            }
+        });
+    };
+
+    const totalPrice = cartItems.reduce(
+        (acc, item) => acc + (parseFloat(item.price) * item.quantity),
+        0
+    );
 
     return (
         <div className="page-content">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h1>Your Cart</h1>
-                {cartItems.length > 0 && <button onClick={handleClear} className="btn btn-danger">Clear Cart</button>}
+                {cartItems.length > 0 && (
+                    <button onClick={handleClear} className="btn btn-danger">
+                        Clear Cart
+                    </button>
+                )}
             </div>
 
-            {cartItems.length === 0 ? <p style={{ textAlign: 'center', marginTop: '2rem', fontSize: '1.2rem' }}>Your cart is empty.</p> : (
+            {cartItems.length === 0 ? (
+                <p style={{ textAlign: 'center', marginTop: '2rem', fontSize: '1.2rem' }}>
+                    Your cart is empty.
+                </p>
+            ) : (
                 <>
                     <div className="table-container" style={{ marginTop: '2rem' }}>
                         <table>
@@ -90,7 +99,17 @@ const Cart = () => {
                                 {cartItems.map(item => (
                                     <tr key={item.cart_id}>
                                         <td style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                                            {item.image_url && <img src={item.image_url} style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px' }} />}
+                                            {item.image_url && (
+                                                <img
+                                                    src={item.image_url}
+                                                    style={{
+                                                        width: '40px',
+                                                        height: '40px',
+                                                        objectFit: 'cover',
+                                                        borderRadius: '4px'
+                                                    }}
+                                                />
+                                            )}
                                             {item.name}
                                         </td>
                                         <td>₹{item.price}</td>
@@ -107,19 +126,46 @@ const Cart = () => {
                                             >+</button>
                                         </td>
                                         <td>₹{(item.price * item.quantity).toFixed(2)}</td>
-                                        <td><button onClick={() => handleRemove(item.cart_id)} className="btn btn-danger" style={{ padding: '0.5rem 1rem' }}>Remove</button></td>
+                                        <td>
+                                            <button
+                                                onClick={() => handleRemove(item.cart_id)}
+                                                className="btn btn-danger"
+                                                style={{ padding: '0.5rem 1rem' }}
+                                            >
+                                                Remove
+                                            </button>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
-                    <div style={{ marginTop: "2rem", textAlign: "right", background: 'white', padding: '2rem', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
+
+                    <div
+                        style={{
+                            marginTop: "2rem",
+                            textAlign: "right",
+                            background: 'white',
+                            padding: '2rem',
+                            borderRadius: '8px',
+                            boxShadow: '0 4px 6px rgba(0,0,0,0.05)'
+                        }}
+                    >
                         <h2>Total: ₹{totalPrice.toFixed(2)}</h2>
-                        <button onClick={handlePlaceOrder} className="btn" style={{ marginTop: "1rem", fontSize: '1.1rem' }}>Confirm Order</button>
+
+                        {/* 🔥 CHANGED BUTTON */}
+                        <button
+                            onClick={handleCheckout}
+                            className="btn"
+                            style={{ marginTop: "1rem", fontSize: '1.1rem' }}
+                        >
+                            Confirm Order
+                        </button>
                     </div>
                 </>
             )}
         </div>
     );
 };
+
 export default Cart;
